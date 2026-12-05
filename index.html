@@ -249,7 +249,7 @@
       lede.append('Cheapest for 500 litres: ', el('b', {}, b5.supplier), ' at ', el('b', {}, GBP.format(b5.t500)),
         ` (${pence(b5.e500)} a litre)` + (b5.due ? `, delivered by around ${dayLong.format(b5.due)}.` : '.'));
       if (fastest && fastest.supplier !== b5.supplier) {
-        lede.append(' Fastest delivery: ', el('b', {}, fastest.supplier), ` (${fastest.tanker.toLowerCase()}), around ${dayLong.format(fastest.due)}, at ${GBP.format(fastest.t500)}.`);
+        lede.append('/nFastest delivery: ', el('b', {}, fastest.supplier), ` (${fastest.tanker.toLowerCase()}), around ${dayLong.format(fastest.due)}, at ${GBP.format(fastest.t500)}.`);
       } else if (fastest) {
         lede.append(' That is also the fastest delivery on offer.');
       }

@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
+from urllib.parse import urljoin, urlsplit
 
 LONDON = ZoneInfo("Europe/London")
 VAT = 1.05
@@ -46,14 +47,37 @@ def _agreed_rate_ppl(s: requests.Session, user: str, password: str) -> float | N
     ex VAT, or None if no agreed rate is showing. Raises on sign-in failure.
     The return value must stay in memory only."""
     s.get("https://www.oil-club.co.uk/log-in/", timeout=30)
+    trail = []
+
+    def note(resp):
+        for h in [*resp.history, resp]:
+            u = urlsplit(h.url)
+            trail.append(f"{h.status_code} {u.netloc}{u.path}")
+
+    def follow_js(resp):
+        # The site redirects with top.location.replace('...') / location.href = '...'
+        for _ in range(3):
+            m = re.search(r"location(?:\.href)?(?:\.replace\(|\s*=\s*)['\"]([^'\"]+)['\"]", resp.text[:2000])
+            if not m or len(resp.text) > 5000:
+                return resp
+            resp = s.get(urljoin(resp.url, m.group(1)), timeout=30)
+            note(resp)
+        return resp
+
     r = s.post(
         LOGIN_URL,
         data={"usr": user, "pwd": password, "rememberMe": "on"},
-        headers={"Referer": "https://www.oil-club.co.uk/log-in/"},
+        headers={"Referer": "https://www.oil-club.co.uk/log-in/", "Origin": "https://www.oil-club.co.uk"},
         timeout=30,
     )
+    note(r)
+    follow_js(r)
     r = s.get(CLUB_URL, timeout=30)
-    if "logout" in r.url or "accessdenied" in r.url or "top.location.replace" in r.text[:300]:
+    note(r)
+    r = follow_js(r)
+    if "members.oil-club.co.uk" not in r.url or "logout" in r.url or "accessdenied" in r.url:
+        # Addresses and cookie NAMES only: no page content, no values.
+        print("Oil Club sign-in trail:", " -> ".join(trail), "| cookies:", sorted({c.name for c in s.cookies}))
         raise RuntimeError("sign-in failed")
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))
     m = re.search(r"agreed rate\W{0,10}£\s*([\d.]+)", text, re.I)

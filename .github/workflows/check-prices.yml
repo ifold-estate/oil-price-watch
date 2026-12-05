@@ -4,7 +4,12 @@ on:
   schedule:
     # 06:41 and 18:41 UTC (07:41 / 19:41 in summer). Off the hour to avoid GitHub's busiest slots.
     - cron: "41 6,18 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Extra scraper arguments, e.g. --only club --dry-run"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -30,7 +35,8 @@ jobs:
           QUOTE_EMAIL: ${{ secrets.QUOTE_EMAIL }}
           OILCLUB_USER: ${{ secrets.OILCLUB_USER }}
           OILCLUB_PASS: ${{ secrets.OILCLUB_PASS }}
-        run: python scraper/scrape.py
+          EXTRA_ARGS: ${{ github.event.inputs.args }}
+        run: python scraper/scrape.py $EXTRA_ARGS
       - name: Commit new prices
         run: |
           git config user.name "oil-price-bot"

@@ -188,11 +188,16 @@ def boilerjuice(s: requests.Session, email: str | None):
             }
             r = s.post("https://www.boilerjuice.com/uk/journeys/core/quote", data=data, timeout=40)
             text = page_text(r.text)
+            if DEBUG_DIR:
+                (DEBUG_DIR / f"bj-{tanker}-{q}.html").write_text(f"<!-- {r.url} -->\n" + r.text)
             opts = [(d.strip(), float(p), money(t)) for d, p, t in pat.findall(text)]
             if not opts:
                 # Micro tanker is not offered everywhere; skip quietly.
                 if form_tanker == "Micro Tanker":
                     break
+                snippet = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "<email>", text)[:1500]
+                title = re.search(r"(?is)<title>(.*?)</title>", r.text)
+                print(f"BoilerJuice debug: url={r.url} title={title and title.group(1).strip()!r}\n{snippet}", file=sys.stderr)
                 raise ValueError(f"no price for {tanker} {q} L (HTTP {r.status_code})")
             date, ppl, total = min(opts, key=lambda o: o[2])
             fee = fee_pat.search(text)
@@ -216,12 +221,27 @@ def sane(r) -> bool:
     return 70 <= r["eff_ppl"] <= 180
 
 
+DEBUG_DIR: Path | None = None
+
+
 def main() -> int:
+    import argparse
+    global DEBUG_DIR
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", help="check just this supplier")
+    ap.add_argument("--dry-run", action="store_true", help="print rows, don't save")
+    ap.add_argument("--debug", type=Path, help="save raw responses to this folder")
+    args = ap.parse_args()
+    if args.debug:
+        args.debug.mkdir(parents=True, exist_ok=True)
+        DEBUG_DIR = args.debug
     email = os.environ.get("QUOTE_EMAIL") or None
     run_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ").replace("Z", ":00Z")
     s = session()
     rows, failures = [], {}
     for name, fn in SUPPLIERS.items():
+        if args.only and args.only.lower() not in name.lower():
+            continue
         try:
             got = fn(s, email)
             bad = [r for r in got if not sane(r)]
@@ -233,6 +253,11 @@ def main() -> int:
         except Exception as e:  # keep going with the other suppliers
             failures[name] = str(e)[:200]
             print(f"FAIL {name}: {e}", file=sys.stderr)
+
+    if args.dry_run:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+        print(f"failures: {failures or 'none'}")
+        return 0
 
     history = json.loads(HISTORY.read_text()) if HISTORY.exists() else {"rows": [], "runs": []}
     for r in rows:

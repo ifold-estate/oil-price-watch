@@ -215,6 +215,44 @@ def boilerjuice(s: requests.Session, email: str | None):
     return out
 
 
+def tanktopper(s: requests.Session, email: str | None):
+    """Gravity Forms quote (form 1, no captcha). Standard tanker only online;
+    their 4x4 Land Rover option is by phone."""
+    if not email:
+        raise RuntimeError("QUOTE_EMAIL not set")
+    out = []
+    pat = re.compile(
+        r"(\d+) working days on or before (\w+ \d{1,2}(?:st|nd|rd|th)? \w+)\s+([\d.]+) ppl.*?£([\d,.]+)\s*\*?\s*\(inc VAT\)",
+        re.S,
+    )
+    for q in SIZES:
+        home = s.get("https://online.tanktopper.co.uk/", timeout=30)
+        home.raise_for_status()
+        state = re.search(r"name='state_1' value='([^']*)'", home.text)
+        if not state:
+            raise ValueError("quote form not found")
+        data = {
+            "input_3": DISTRICT, "input_6": POSTCODE, "input_4": str(q), "input_2": email,
+            "input_5": "", "is_submit_1": "1", "gform_submit": "1", "gform_unique_id": "",
+            "state_1": state.group(1), "gform_target_page_number_1": "0",
+            "gform_source_page_number_1": "1", "gform_field_values": "",
+        }
+        r = s.post("https://online.tanktopper.co.uk/", data=data, timeout=40)
+        text = flat(r.text)
+        opts = [(int(d), dt, float(p), money(t)) for d, dt, p, t in pat.findall(text)]
+        if not opts:
+            raise ValueError(f"no price for {q} L (HTTP {r.status_code})")
+        days, date, ppl, total = min(opts, key=lambda o: o[3])
+        wd, dd, mon = re.sub(r"(\d)(st|nd|rd|th)", r"\1", date).split()
+        date = f"{wd[:3]} {dd} {mon[:3]}"
+        fee = re.search(r"£\s*([\d.]+) Service Charge", text, re.I)
+        note = f"Includes £{fee.group(1)} service charge" if fee else ""
+        if "4x4" in text:
+            note = (note + "; " if note else "") + "4x4 Land Rover for narrow roads: phone 0800 038 4437"
+        out.append(row("TankTopper", "Standard", q, ppl, total, f"By {date}", note))
+    return out
+
+
 MISSING: list[str] = []  # individual quotes that failed while the supplier partly worked
 
 SUPPLIERS = {
@@ -222,6 +260,7 @@ SUPPLIERS = {
     "Bell Fuels": bell,
     "Northover Energy": northover,
     "BoilerJuice": boilerjuice,
+    "TankTopper": tanktopper,
 }
 
 

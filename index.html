@@ -70,6 +70,7 @@
   .tip { position: absolute; top: 0; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: .5rem .7rem; font-size: .82rem; white-space: nowrap; z-index: 2; }
   .tip .d { color: var(--muted); margin-bottom: .15rem; }
   .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
+  .together p { margin: .25rem 0 0; max-width: 52rem; }
   footer { font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: .4rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
   footer p { margin: 0; max-width: 52rem; }
   a { color: var(--accent); }
@@ -99,6 +100,7 @@
     <div>
       <h2 id="roads-h">Please ask for a smaller tanker</h2>
       <p>Ifold's roads are private, narrow and lightly built: chip-and-tar on shallow foundations, not to highway standard. Full-size tankers damage the surface and verges. Where a supplier offers a <b>4-wheeler, baby or micro tanker</b>, please choose it. The table below lists those options and what they cost over a standard tanker. Often the difference is small.</p>
+      <p>TankTopper also offers a <b>4x4 Land Rover</b> delivery for very narrow roads and weight limits. It isn't priced online: phone 0800 038 4437.</p>
       <p class="small" id="roadsDelta" style="margin-top:.5rem"></p>
     </div>
   </section>
@@ -127,6 +129,11 @@
     </div>
   </section>
 
+  <section class="card together" aria-labelledby="t-h">
+    <h2 id="t-h">Order together</h2>
+    <p>Buying groups such as <a href="https://www.oil-club.co.uk/" rel="noopener">The Oil Club</a> pool orders in an area each week and negotiate a single rate, which is often below the prices here. Their rates are for members, so they aren't shown on this page. If several Ifold households join and order in the same week, one smaller vehicle can deliver to all of them in a single trip. That's cheaper for everyone and gentler on the roads.</p>
+  </section>
+
   <section class="card" aria-labelledby="c-h">
     <h2 id="c-h">Price per litre over time</h2>
     <p class="small" id="chartNote">All-in pence per litre, daily average per supplier.</p>
@@ -147,7 +154,7 @@
 
   <footer>
     <p><b>Please check the price with the supplier before you order.</b> Quotes are collected automatically from each supplier's website for postcode RH14 0UG and can change during the day. They're for information only: this page has no link with any supplier and takes no commission.</p>
-    <p>Suppliers checked: HomeFuels Direct, Bell Fuels, Northover Energy and BoilerJuice. <span id="runInfo"></span></p>
+    <p>Suppliers checked: HomeFuels Direct, Bell Fuels, Northover Energy, BoilerJuice and TankTopper. <span id="runInfo"></span></p>
     <p>An Ifold Estate community page · <a href="https://github.com/ifold-estate/oil-price-watch">source and data</a></p>
   </footer>
 </main>
@@ -155,6 +162,7 @@
 <script>
 (() => {
   const SMALL = new Set(['4-wheeler', 'Baby tanker', 'Micro tanker']);
+  const NOT_CHARTED = new Set(['TankTopper']); // prices far above the rest; shown in the table only
   const STALE_HOURS = 36;
   const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
   const pence = (v) => v == null ? '' : v.toFixed(2) + 'p';
@@ -297,7 +305,7 @@
     const now = rows.reduce((m, r) => r.run_at > m ? r.run_at : m, '');
     const from = state.cRange === 'all' ? '' : new Date(new Date(now) - state.cRange * 864e5).toISOString();
     for (const r of rows) {
-      if (r.kind !== 'quote' || r.litres !== state.cQty || r.run_at < from) continue;
+      if (r.kind !== 'quote' || r.litres !== state.cQty || r.run_at < from || NOT_CHARTED.has(r.supplier)) continue;
       if (small ? !SMALL.has(r.tanker) : r.tanker !== 'Standard') continue;
       const name = small ? `${r.supplier} · ${r.tanker.toLowerCase()}` : r.supplier;
       const day = londonDay(r.run_at);
@@ -348,7 +356,7 @@
     const box = $('chart'); box.replaceChildren();
     const lg = $('legend'); lg.replaceChildren();
     const S = series(rows);
-    $('chartNote').textContent = `All-in pence per litre for ${state.cQty} litres on ${state.cTank === 'std' ? 'a standard tanker' : 'smaller tankers'}, including VAT and fees. Each line is the daily average of that supplier's quotes.`;
+    $('chartNote').textContent = `All-in pence per litre for ${state.cQty} litres on ${state.cTank === 'std' ? 'a standard tanker' : 'smaller tankers'}, including VAT and fees. Each line is the daily average of that supplier's quotes. TankTopper is left off: its prices run far above the others.`;
     if (!S.length) { box.append(el('div', { class: 'empty' }, 'No data for this selection.')); return; }
     const W = Math.max(320, box.clientWidth), H = W < 560 ? 260 : 320;
     const M = { t: 10, r: 12, b: 28, l: 44 };

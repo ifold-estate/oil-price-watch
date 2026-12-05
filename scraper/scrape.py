@@ -146,6 +146,8 @@ def northover(s: requests.Session, email: str | None):
                     },
                     timeout=40,
                 )
+                if "quote limit" in r.text.lower():
+                    raise RuntimeError("daily online quote limit reached")
                 opts = [(d, float(p), money(t)) for d, _, p, t in pat.findall(flat(r.text))]
                 if opts:
                     break

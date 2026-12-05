@@ -283,7 +283,7 @@
       const slot = $('t' + size + 'club'), n = clubNote(club, size, best);
       slot.replaceChildren(); slot.hidden = !n; if (n) slot.append(n);
     }
-    if (clubNote(club, '500', b5)) lede.append(' ', el('b', {}, 'The Oil Club is cheaper this week'), ' for members: see below.');
+    if (clubNote(club, '500', b5)) lede.append(el('br'), el('b', {}, 'The Oil Club is cheaper this week'), ' for members: see below.');
     $('tchk').textContent = L.newest ? when.format(new Date(L.newest)) : '—';
   }
 

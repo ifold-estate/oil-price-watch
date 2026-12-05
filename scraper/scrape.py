@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -132,7 +133,10 @@ def northover(s: requests.Session, email: str | None):
     )
     for v, tanker in NORTHOVER_VEHICLES.items():
         for q in SIZES:
-            for attempt in range(2):
+            opts = []
+            for attempt in range(3):
+                if attempt:
+                    time.sleep(4 * attempt)
                 r = s.get(
                     "https://www.northover-energy.co.uk/Quote",
                     params={
@@ -146,9 +150,12 @@ def northover(s: requests.Session, email: str | None):
                 if opts:
                     break
             if not opts:
-                raise ValueError(f"no price for {tanker} {q} L")
+                MISSING.append(f"Northover {tanker} {q} L")
+                continue
             date, ppl, total = min(opts, key=lambda o: o[2])
             out.append(row("Northover Energy", tanker, q, ppl, total, f"By {date.title()}"))
+    if not out:
+        raise ValueError("no prices returned")
     return out
 
 
@@ -206,6 +213,8 @@ def boilerjuice(s: requests.Session, email: str | None):
     return out
 
 
+MISSING: list[str] = []  # individual quotes that failed while the supplier partly worked
+
 SUPPLIERS = {
     "HomeFuels Direct": homefuels,
     "Bell Fuels": bell,
@@ -250,6 +259,9 @@ def main() -> int:
             got = [r for r in got if sane(r)]
             rows += got
             print(f"ok   {name}: {len(got)} rows", file=sys.stderr)
+            miss = [m for m in MISSING if m.split()[0] in name]
+            if miss:
+                failures[name] = "missing " + ", ".join(miss)
         except Exception as e:  # keep going with the other suppliers
             failures[name] = str(e)[:200]
             print(f"FAIL {name}: {e}", file=sys.stderr)

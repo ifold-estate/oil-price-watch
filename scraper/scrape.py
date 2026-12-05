@@ -309,8 +309,17 @@ def main() -> int:
             failures[name] = str(e)[:200]
             print(f"FAIL {name}: {e}", file=sys.stderr)
 
+    club = None
+    if not args.only or "club" in args.only.lower():
+        import oilclub
+        club = oilclub.check(rows)
+        club["checked"] = run_at
+        # Only the flag is printed or saved: never the club's rate.
+        print(f"Oil Club: {club['status']}", file=sys.stderr)
+
     if args.dry_run:
         print(json.dumps(rows, indent=1, ensure_ascii=False))
+        print(f"oil club flag: {club}")
         print(f"failures: {failures or 'none'}")
         return 0
 
@@ -320,6 +329,8 @@ def main() -> int:
     history["rows"] += rows
     history["runs"].append({"run_at": run_at, "rows": len(rows), "failures": failures})
     history["updated"] = run_at
+    if club is not None:
+        history["oil_club"] = club
     HISTORY.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")))
 
     print(f"{len(rows)} rows saved for {run_at}; failures: {failures or 'none'}")

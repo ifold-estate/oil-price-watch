@@ -39,6 +39,8 @@
   .tile .label { font-size: .82rem; color: var(--muted); }
   .tile .big { font-family: var(--serif); font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .tile .sub { font-size: .85rem; color: var(--muted); }
+  .club { margin-top: .45rem; padding: .45rem .6rem; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--fg); font-size: .82rem; line-height: 1.35; }
+  .club a { font-weight: 600; }
   .down { color: var(--good); } .up { color: var(--bad); }
   .roads { background: var(--road-bg); border-color: color-mix(in srgb, var(--road) 30%, transparent); display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start; }
   .roads svg { width: 3.2rem; height: 3.2rem; color: var(--road); }
@@ -87,8 +89,8 @@
   </header>
 
   <section class="tiles" aria-label="Headline prices">
-    <div class="card tile"><span class="label">Cheapest 500 litres</span><span class="big" id="t500">—</span><span class="sub" id="t500s">&nbsp;</span></div>
-    <div class="card tile"><span class="label">Cheapest 1000 litres</span><span class="big" id="t1000">—</span><span class="sub" id="t1000s">&nbsp;</span></div>
+    <div class="card tile"><span class="label">Cheapest 500 litres</span><span class="big" id="t500">—</span><span class="sub" id="t500s">&nbsp;</span><span class="club" id="t500club" hidden></span></div>
+    <div class="card tile"><span class="label">Cheapest 1000 litres</span><span class="big" id="t1000">—</span><span class="sub" id="t1000s">&nbsp;</span><span class="club" id="t1000club" hidden></span></div>
     <div class="card tile"><span class="label">Cheapest smaller tanker, 500 L</span><span class="big" id="tsmall">—</span><span class="sub" id="tsmalls">&nbsp;</span></div>
     <div class="card tile"><span class="label">Last checked</span><span class="big" id="tchk">—</span><span class="sub" id="tchks">&nbsp;</span></div>
   </section>
@@ -227,7 +229,18 @@
   }
 
   // ---- render: headline
-  function renderHead(rows, L) {
+  // Oil Club: the scraper saves only whether the members' weekly rate beats the
+  // cheapest public quote, never the rate itself.
+  function clubNote(club, size, best) {
+    if (!club || club.status !== 'cheaper' || !club.cheaper?.[size] || !best) return null;
+    if (!club.order_by || new Date(club.order_by) <= new Date()) return null;
+    const by = when.format(new Date(club.order_by));
+    const n = el('span', {}, `The Oil Club's members' rate this week is lower than ${GBP.format(best['t' + size])}. See `,
+      el('a', { href: 'https://www.oil-club.co.uk/', rel: 'noopener' }, 'oil-club.co.uk'), ` for the actual price. Order by ${by}.`);
+    return n;
+  }
+
+  function renderHead(rows, L, club) {
     const qs = L.quotes;
     const b5 = cheapest(qs, 500), b10 = cheapest(qs, 1000), bs = cheapest(qs, 500, (q) => q.small);
     const lede = $('lede'); lede.replaceChildren();
@@ -266,6 +279,11 @@
         ? `Right now ${bs.supplier}'s ${bs.tanker.toLowerCase()} costs ${GBP.format(bs.t500 - std.t500)} more than its standard tanker for 500 litres.`
         : '';
     }
+    for (const [size, best] of [['500', b5], ['1000', b10]]) {
+      const slot = $('t' + size + 'club'), n = clubNote(club, size, best);
+      slot.replaceChildren(); slot.hidden = !n; if (n) slot.append(n);
+    }
+    if (clubNote(club, '500', b5)) lede.append(' ', el('b', {}, 'The Oil Club is cheaper this week'), ' for members: see below.');
     $('tchk').textContent = L.newest ? when.format(new Date(L.newest)) : '—';
   }
 
@@ -425,7 +443,7 @@
   fetch('data/history.json', { cache: 'no-cache' }).then((r) => r.json()).then((h) => {
     const rows = h.rows;
     const L = latestQuotes(rows);
-    renderHead(rows, L);
+    renderHead(rows, L, h.oil_club);
     renderTable(L);
     renderChart(rows);
     seg('sortSeg', 'sort', () => renderTable(L));

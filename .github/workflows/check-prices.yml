@@ -28,6 +28,8 @@ jobs:
       - name: Scrape suppliers
         env:
           QUOTE_EMAIL: ${{ secrets.QUOTE_EMAIL }}
+          OILCLUB_USER: ${{ secrets.OILCLUB_USER }}
+          OILCLUB_PASS: ${{ secrets.OILCLUB_PASS }}
         run: python scraper/scrape.py
       - name: Commit new prices
         run: |

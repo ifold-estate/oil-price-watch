@@ -17,7 +17,13 @@ Quantities: 500 L and 1000 L. Totals include 5% VAT and any service charge.
 - Locally: `pip install -r scraper/requirements.txt && QUOTE_EMAIL=you@example.com python scraper/scrape.py`
 
 `QUOTE_EMAIL` (a repository secret) is the address entered on quote forms that
-require one (Northover, BoilerJuice). Without it those two suppliers are skipped.
+require one (Northover, BoilerJuice, TankTopper). Without it those suppliers are skipped.
+
+`OILCLUB_USER` / `OILCLUB_PASS` (secrets) let the scraper sign in to The Oil Club
+between Friday afternoon and Monday 11:30 and compare the members' weekly rate
+with the public quotes. **The rate is never saved or logged** (this repo and its
+Actions logs are public): only a yes/no flag per quantity and the order deadline
+go into `data/history.json` as `oil_club`. See `scraper/oilclub.py`.
 
 ## Data
 

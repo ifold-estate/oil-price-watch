@@ -150,6 +150,8 @@ def northover(s: requests.Session, email: str | None):
                 if opts:
                     break
             if not opts:
+                snippet = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "<email>", flat(r.text))[:600]
+                print(f"Northover debug: HTTP {r.status_code} url={re.sub(r'email=[^&]+', 'email=<email>', r.url)}\n{snippet}", file=sys.stderr)
                 MISSING.append(f"Northover {tanker} {q} L")
                 continue
             date, ppl, total = min(opts, key=lambda o: o[2])

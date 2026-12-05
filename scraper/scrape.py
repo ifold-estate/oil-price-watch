@@ -164,7 +164,7 @@ def boilerjuice(s: requests.Session, email: str | None):
     if not email:
         raise RuntimeError("QUOTE_EMAIL not set")
     out = []
-    pat = re.compile(r"Delivery on or before\s+(.+?)\s+([\d.]+)\s*ppl\s+£\s*([\d,.]+)", re.S)
+    pat = re.compile(r"Delivery on or before\s+(.+?)\s+([\d.]+)\s*ppl(?:\s*\(ex\.? VAT\))?\s+£\s*([\d,.]+)", re.S)
     fee_pat = re.compile(r"£\s*([\d.]+) service charge", re.I)
     for form_tanker, tanker in BJ_TANKERS.items():
         for q in SIZES:

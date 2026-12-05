@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heating Oil Prices · Ifold Estate</title>
+<meta name="description" content="Heating oil (kerosene) delivery prices for Ifold Estate, RH14 0UG, checked twice a day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3z' fill='%23b4572e'/></svg>">
+<style>
+  :root {
+    --bg: #faf8f4; --panel: #ffffff; --fg: #23211d; --muted: #6b665d; --line: #e6e1d7;
+    --accent: #b4572e; --good: #2f7d4f; --bad: #b3372b; --soft: #f3efe6;
+    --road: #3d6b4f; --road-bg: #eaf2ec;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --s1: #b4572e; --s2: #2c6e9b; --s3: #6a8f3c; --s4: #8a5aa8; --s5: #c49a2c; --s6: #4a8a87;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1a17; --panel: #242320; --fg: #ece8df; --muted: #a39e93; --line: #38362f;
+      --accent: #e08a5f; --good: #6cc28d; --bad: #ec7b6e; --soft: #2c2a25;
+      --road: #8fd0a6; --road-bg: #22312a;
+      --s1: #e08a5f; --s2: #6eaedb; --s3: #a3c76a; --s4: #c39be0; --s5: #e3c060; --s6: #7cc4c0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 68rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 1.75rem; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 .35rem; }
+  .eyebrow { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 .5rem; }
+  .lede { font-size: 1.15rem; max-width: 46rem; margin: .9rem 0 0; }
+  .lede b { font-weight: 650; }
+  .small { font-size: .85rem; color: var(--muted); margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem 1.5rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  .tile { display: flex; flex-direction: column; gap: .2rem; }
+  .tile .label { font-size: .82rem; color: var(--muted); }
+  .tile .big { font-family: var(--serif); font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile .sub { font-size: .85rem; color: var(--muted); }
+  .down { color: var(--good); } .up { color: var(--bad); }
+  .roads { background: var(--road-bg); border-color: color-mix(in srgb, var(--road) 30%, transparent); display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start; }
+  .roads svg { width: 3.2rem; height: 3.2rem; color: var(--road); }
+  .roads h2 { color: var(--road); }
+  .roads p { margin: .25rem 0 0; max-width: 52rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .75rem 0 1rem; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--soft); }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; padding: .35rem .9rem; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--panel); color: var(--fg); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+  .tablebox { overflow-x: auto; margin: 0 -.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: .78rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { background: color-mix(in srgb, var(--good) 9%, transparent); }
+  tr.best td:first-child { box-shadow: inset 3px 0 0 var(--good); }
+  td.note { white-space: normal; color: var(--muted); font-size: .85rem; min-width: 11rem; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 600; padding: .05rem .5rem; border-radius: 999px; margin-left: .4rem; vertical-align: 1px; }
+  .tag.road { background: var(--road-bg); color: var(--road); border: 1px solid color-mix(in srgb, var(--road) 35%, transparent); }
+  .tag.stale { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .grid line { stroke: var(--line); }
+  .chart .axis text { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
+  .chart path.series { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: .85rem; color: var(--muted); margin-top: .75rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .45rem; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: .5rem .7rem; font-size: .82rem; white-space: nowrap; z-index: 2; }
+  .tip .d { color: var(--muted); margin-bottom: .15rem; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
+  footer { font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: .4rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  footer p { margin: 0; max-width: 52rem; }
+  a { color: var(--accent); }
+  .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Ifold Estate · RH14 0UG</p>
+    <h1>Heating oil prices</h1>
+    <p class="lede" id="lede">Loading the latest prices…</p>
+    <p class="small" style="margin-top:.6rem">Standard heating kerosene (28-second), no additives. Cheapest delivery slot. Totals include 5% VAT and any service charge. Checked automatically twice a day.</p>
+  </header>
+
+  <section class="tiles" aria-label="Headline prices">
+    <div class="card tile"><span class="label">Cheapest 500 litres</span><span class="big" id="t500">—</span><span class="sub" id="t500s">&nbsp;</span></div>
+    <div class="card tile"><span class="label">Cheapest 1000 litres</span><span class="big" id="t1000">—</span><span class="sub" id="t1000s">&nbsp;</span></div>
+    <div class="card tile"><span class="label">Cheapest smaller tanker, 500 L</span><span class="big" id="tsmall">—</span><span class="sub" id="tsmalls">&nbsp;</span></div>
+    <div class="card tile"><span class="label">Last checked</span><span class="big" id="tchk">—</span><span class="sub" id="tchks">&nbsp;</span></div>
+  </section>
+
+  <section class="card roads" aria-labelledby="roads-h">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="18" width="24" height="14" rx="4"/><path d="M28 22h8l6 6v4h-14z"/><circle cx="12" cy="34" r="3.5"/><circle cx="34" cy="34" r="3.5"/><path d="M4 42h40" stroke-dasharray="3 4"/>
+    </svg>
+    <div>
+      <h2 id="roads-h">Please ask for a smaller tanker</h2>
+      <p>Ifold's roads are private, narrow and lightly built: chip-and-tar on shallow foundations, not to highway standard. Full-size tankers damage the surface and verges. Where a supplier offers a <b>4-wheeler, baby or micro tanker</b>, please choose it. The table below lists those options and what they cost over a standard tanker. Often the difference is small.</p>
+      <p class="small" id="roadsDelta" style="margin-top:.5rem"></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="q-h">
+    <h2 id="q-h">Latest quotes</h2>
+    <p class="small">Every supplier and tanker size, cheapest first for the quantity you pick.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Sort by quantity" id="sortSeg">
+        <button aria-pressed="true" data-v="500">Sort by 500 L</button><button aria-pressed="false" data-v="1000">Sort by 1000 L</button>
+      </div>
+      <div class="seg" role="group" aria-label="Tanker filter" id="tankSeg">
+        <button aria-pressed="true" data-v="all">All tankers</button><button aria-pressed="false" data-v="small">Smaller tankers only</button>
+      </div>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr>
+          <th>Supplier</th><th>Tanker</th>
+          <th class="r">500 L total</th><th class="r">500 L per litre</th>
+          <th class="r">1000 L total</th><th class="r">1000 L per litre</th>
+          <th>Delivery</th><th>Notes</th>
+        </tr></thead>
+        <tbody id="quotes"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="c-h">
+    <h2 id="c-h">Price per litre over time</h2>
+    <p class="small" id="chartNote">All-in pence per litre, daily average per supplier.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Chart tanker" id="cTankSeg">
+        <button aria-pressed="true" data-v="std">Standard tanker</button><button aria-pressed="false" data-v="small">Smaller tankers</button>
+      </div>
+      <div class="seg" role="group" aria-label="Chart quantity" id="cQtySeg">
+        <button aria-pressed="true" data-v="500">500 L</button><button aria-pressed="false" data-v="1000">1000 L</button>
+      </div>
+      <div class="seg" role="group" aria-label="Chart period" id="cRangeSeg">
+        <button aria-pressed="false" data-v="30">30 days</button><button aria-pressed="false" data-v="90">90 days</button><button aria-pressed="true" data-v="all">All</button>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <footer>
+    <p><b>Please check the price with the supplier before you order.</b> Quotes are collected automatically from each supplier's website for postcode RH14 0UG and can change during the day. They're for information only: this page has no link with any supplier and takes no commission.</p>
+    <p>Suppliers checked: HomeFuels Direct, Bell Fuels, Northover Energy and BoilerJuice. <span id="runInfo"></span></p>
+    <p>An Ifold Estate community page · <a href="https://github.com/ifold-estate/oil-price-watch">source and data</a></p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const SMALL = new Set(['4-wheeler', 'Baby tanker', 'Micro tanker']);
+  const STALE_HOURS = 36;
+  const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const pence = (v) => v == null ? '' : v.toFixed(2) + 'p';
+  const when = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const dayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' });
+  const dayLong = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+
+  // ---- delivery text -> approximate date (for "fastest delivery")
+  const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function deliveryDate(text, runAt) {
+    if (!text) return null;
+    const base = new Date(runAt);
+    let m = text.match(/within (\d+) working days/i);
+    if (m) {
+      const d = new Date(base); let n = +m[1];
+      while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n--; }
+      return d;
+    }
+    m = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})/);
+    if (m && MONTHS[m[2].toLowerCase()] != null) {
+      const d = new Date(Date.UTC(base.getUTCFullYear(), MONTHS[m[2].toLowerCase()], +m[1], 12));
+      if (d < base - 7 * 864e5) d.setUTCFullYear(d.getUTCFullYear() + 1);
+      return d;
+    }
+    return null;
+  }
+
+  // ---- data shaping
+  function latestQuotes(rows) {
+    const newest = rows.reduce((m, r) => r.run_at > m ? r.run_at : m, '');
+    const cutoff = new Date(new Date(newest) - STALE_HOURS * 3600e3).toISOString();
+    const by = new Map();
+    for (const r of rows) {
+      if (r.kind !== 'quote' || r.run_at < cutoff) continue;
+      const k = r.supplier + '|' + r.tanker;
+      let o = by.get(k);
+      if (!o || r.run_at > o.run_at) {
+        o = { supplier: r.supplier, tanker: r.tanker, run_at: r.run_at, delivery: r.delivery, note: r.note || '', t500: null, e500: null, t1000: null, e1000: null };
+        by.set(k, o);
+      }
+      if (r.run_at === o.run_at) { o['t' + r.litres] = r.total_gbp; o['e' + r.litres] = r.eff_ppl; o.delivery = r.delivery; }
+    }
+    const out = [...by.values()];
+    for (const o of out) { o.stale = o.run_at !== newest; o.small = SMALL.has(o.tanker); o.due = deliveryDate(o.delivery, o.run_at); }
+    return { newest, quotes: out };
+  }
+
+  const cheapest = (qs, size, pred = () => true) =>
+    qs.filter((q) => q['t' + size] != null && pred(q)).sort((a, b) => a['t' + size] - b['t' + size])[0];
+
+  function bestByRun(rows, size) {
+    const m = new Map();
+    for (const r of rows) {
+      if (r.kind !== 'quote' || r.litres !== size || r.tanker !== 'Standard') continue;
+      if (!m.has(r.run_at) || r.total_gbp < m.get(r.run_at)) m.set(r.run_at, r.total_gbp);
+    }
+    return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  }
+
+  // ---- render: headline
+  function renderHead(rows, L) {
+    const qs = L.quotes;
+    const b5 = cheapest(qs, 500), b10 = cheapest(qs, 1000), bs = cheapest(qs, 500, (q) => q.small);
+    const lede = $('lede'); lede.replaceChildren();
+    if (b5) {
+      const fastest = qs.filter((q) => q.due && q.t500 != null).sort((a, b) => a.due - b.due || a.t500 - b.t500)[0];
+      lede.append('Cheapest for 500 litres: ', el('b', {}, b5.supplier), ' at ', el('b', {}, GBP.format(b5.t500)),
+        ` (${pence(b5.e500)} a litre)` + (b5.due ? `, delivered by around ${dayLong.format(b5.due)}.` : '.'));
+      if (fastest && fastest.supplier !== b5.supplier) {
+        lede.append(' Fastest delivery: ', el('b', {}, fastest.supplier), ` (${fastest.tanker.toLowerCase()}), around ${dayLong.format(fastest.due)}, at ${GBP.format(fastest.t500)}.`);
+      } else if (fastest) {
+        lede.append(' That is also the fastest delivery on offer.');
+      }
+      if (b10 && b10.e1000 < b5.e500 - 0.05) lede.append(` Buying 1000 litres saves ${(b5.e500 - b10.e1000).toFixed(2)}p a litre.`);
+    } else lede.textContent = 'No prices in the latest check.';
+
+    if (b5) {
+      $('t500').textContent = GBP.format(b5.t500);
+      const runs = bestByRun(rows, 500); const s = $('t500s'); s.replaceChildren(`${b5.supplier} · ${pence(b5.e500)}/L`);
+      if (runs.length > 1) {
+        // change vs ~24h earlier
+        const lastT = new Date(runs.at(-1)[0]);
+        const prev = [...runs].reverse().find(([t]) => lastT - new Date(t) >= 20 * 3600e3);
+        if (prev) {
+          const d = runs.at(-1)[1] - prev[1];
+          s.append(' · ', Math.abs(d) < 0.5 ? 'no change on yesterday' :
+            el('span', { class: d < 0 ? 'down' : 'up' }, `${d < 0 ? '▼' : '▲'} ${GBP.format(Math.abs(d))} on yesterday`));
+        }
+      }
+    }
+    if (b10) { $('t1000').textContent = GBP.format(b10.t1000); $('t1000s').textContent = `${b10.supplier} · ${pence(b10.e1000)}/L`; }
+    if (bs) {
+      $('tsmall').textContent = GBP.format(bs.t500);
+      $('tsmalls').textContent = `${bs.supplier}, ${bs.tanker.toLowerCase()}` + (b5 ? ` · +${GBP.format(bs.t500 - b5.t500)} over the cheapest` : '');
+      const std = cheapest(qs, 500, (q) => q.supplier === bs.supplier && q.tanker === 'Standard');
+      $('roadsDelta').textContent = std
+        ? `Right now ${bs.supplier}'s ${bs.tanker.toLowerCase()} costs ${GBP.format(bs.t500 - std.t500)} more than its standard tanker for 500 litres.`
+        : '';
+    }
+    $('tchk').textContent = L.newest ? when.format(new Date(L.newest)) : '—';
+  }
+
+  // ---- render: table
+  const state = { sort: 500, tank: 'all', cTank: 'std', cQty: 500, cRange: 'all' };
+  function renderTable(L) {
+    const tb = $('quotes'); tb.replaceChildren();
+    const s = state.sort;
+    let qs = L.quotes.filter((q) => state.tank === 'all' || q.small);
+    qs.sort((a, b) => (a['e' + s] ?? 1e9) - (b['e' + s] ?? 1e9));
+    const best = Math.min(...qs.map((q) => q['t' + s] ?? Infinity));
+    if (!qs.length) { tb.append(el('tr', {}, el('td', { colspan: 8, class: 'empty' }, 'No quotes.'))); return; }
+    for (const q of qs) {
+      const sup = el('td', {}, q.supplier);
+      if (q.stale) sup.append(el('span', { class: 'tag stale', title: 'Not returned in the latest check' }, 'from ' + when.format(new Date(q.run_at))));
+      const tank = el('td', {}, q.tanker);
+      if (q.small) tank.append(el('span', { class: 'tag road' }, 'road-friendly'));
+      const tr = el('tr', q['t' + s] === best ? { class: 'best' } : {},
+        sup, tank,
+        el('td', { class: 'r' }, q.t500 == null ? '' : GBP.format(q.t500)),
+        el('td', { class: 'r' }, pence(q.e500)),
+        el('td', { class: 'r' }, q.t1000 == null ? '' : GBP.format(q.t1000)),
+        el('td', { class: 'r' }, pence(q.e1000)),
+        el('td', {}, q.delivery || ''),
+        el('td', { class: 'note' }, q.note || ''));
+      tb.append(tr);
+    }
+  }
+
+  // ---- render: chart (daily average, smooth line, no markers)
+  const COLORS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'].map((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+  const londonDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(iso));
+
+  function series(rows) {
+    const small = state.cTank === 'small';
+    const groups = new Map();
+    const now = rows.reduce((m, r) => r.run_at > m ? r.run_at : m, '');
+    const from = state.cRange === 'all' ? '' : new Date(new Date(now) - state.cRange * 864e5).toISOString();
+    for (const r of rows) {
+      if (r.kind !== 'quote' || r.litres !== state.cQty || r.run_at < from) continue;
+      if (small ? !SMALL.has(r.tanker) : r.tanker !== 'Standard') continue;
+      const name = small ? `${r.supplier} · ${r.tanker.toLowerCase()}` : r.supplier;
+      const day = londonDay(r.run_at);
+      if (!groups.has(name)) groups.set(name, new Map());
+      const g = groups.get(name);
+      if (!g.has(day)) g.set(day, []);
+      g.get(day).push(r.eff_ppl);
+    }
+    const out = [];
+    for (const [name, g] of groups) {
+      const pts = [...g.entries()].map(([d, v]) => ({ d, t: Date.parse(d + 'T12:00:00Z'), v: v.reduce((a, b) => a + b, 0) / v.length }))
+        .sort((a, b) => a.t - b.t);
+      out.push({ name, pts, last: pts.at(-1).v });
+    }
+    return out.sort((a, b) => a.last - b.last);
+  }
+
+  // Monotone cubic interpolation (Fritsch–Carlson): smooth, never overshoots.
+  // Gaps longer than 4 days break the line.
+  function smoothPath(P) {
+    const segs = []; let cur = [P[0]];
+    for (let i = 1; i < P.length; i++) { if (P[i].gap) { segs.push(cur); cur = []; } cur.push(P[i]); }
+    segs.push(cur);
+    return segs.map((S) => {
+      if (S.length === 1) return `M${S[0].x},${S[0].y}h0.01`;
+      const n = S.length, dx = [], m = [], t = [];
+      for (let i = 0; i < n - 1; i++) { dx[i] = S[i + 1].x - S[i].x; m[i] = (S[i + 1].y - S[i].y) / dx[i]; }
+      t[0] = m[0]; t[n - 1] = m[n - 2];
+      for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+      let d = `M${S[0].x},${S[0].y}`;
+      for (let i = 0; i < n - 1; i++) {
+        const h = dx[i] / 3;
+        d += `C${S[i].x + h},${S[i].y + t[i] * h} ${S[i + 1].x - h},${S[i + 1].y - t[i + 1] * h} ${S[i + 1].x},${S[i + 1].y}`;
+      }
+      return d;
+    }).join('');
+  }
+
+  function niceTicks(lo, hi, n) {
+    const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= step0);
+    const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, out = [];
+    for (let v = a; v <= b + 1e-9; v += step) out.push(+v.toFixed(6));
+    return out;
+  }
+
+  function renderChart(rows) {
+    const box = $('chart'); box.replaceChildren();
+    const lg = $('legend'); lg.replaceChildren();
+    const S = series(rows);
+    $('chartNote').textContent = `All-in pence per litre for ${state.cQty} litres on ${state.cTank === 'std' ? 'a standard tanker' : 'smaller tankers'}, including VAT and fees. Each line is the daily average of that supplier's quotes.`;
+    if (!S.length) { box.append(el('div', { class: 'empty' }, 'No data for this selection.')); return; }
+    const W = Math.max(320, box.clientWidth), H = W < 560 ? 260 : 320;
+    const M = { t: 10, r: 12, b: 28, l: 44 };
+    const ts = S.flatMap((s) => s.pts.map((p) => p.t)), vs = S.flatMap((s) => s.pts.map((p) => p.v));
+    let t0 = Math.min(...ts), t1 = Math.max(...ts);
+    if (t0 === t1) { t0 -= 864e5; t1 += 864e5; }
+    const yt = niceTicks(Math.min(...vs) - 1, Math.max(...vs) + 1, 5);
+    const x = (t) => M.l + (t - t0) / (t1 - t0) * (W - M.l - M.r);
+    const y = (v) => M.t + (1 - (v - yt[0]) / (yt.at(-1) - yt[0])) * (H - M.t - M.b);
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Price per litre by supplier over time' });
+    const grid = sv('g', { class: 'grid' }), axis = sv('g', { class: 'axis' });
+    for (const v of yt) {
+      grid.append(sv('line', { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }));
+      const tx = sv('text', { x: M.l - 8, y: y(v) + 4, 'text-anchor': 'end' }); tx.textContent = v + 'p'; axis.append(tx);
+    }
+    const span = (t1 - t0) / 864e5, nT = Math.max(2, Math.floor((W - M.l - M.r) / 90));
+    const stepD = Math.max(1, Math.ceil(span / nT));
+    for (let t = t0; t <= t1; t += stepD * 864e5) {
+      const tx = sv('text', { x: x(t), y: H - 8, 'text-anchor': 'middle' }); tx.textContent = dayFmt.format(new Date(t)); axis.append(tx);
+    }
+    svg.append(grid, axis);
+    const color = new Map(S.map((s, i) => [s.name, COLORS[i % COLORS.length]]));
+    for (const s of S) {
+      const P = s.pts.map((p, i) => ({ x: x(p.t), y: y(p.v), gap: i > 0 && p.t - s.pts[i - 1].t > 4 * 864e5 }));
+      svg.append(sv('path', { class: 'series', d: smoothPath(P), stroke: color.get(s.name) }));
+      lg.append(el('span', {}, Object.assign(el('i'), { style: `background:${color.get(s.name)}` }), s.name));
+    }
+    // hover
+    const days = [...new Set(ts)].sort((a, b) => a - b);
+    const rule = sv('line', { y1: M.t, y2: H - M.b, stroke: 'currentColor', 'stroke-opacity': .25, visibility: 'hidden' });
+    const dot = sv('g');
+    const hit = sv('rect', { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent' });
+    svg.append(rule, dot, hit);
+    box.append(svg);
+    const tip = el('div', { class: 'tip' }); tip.hidden = true; box.append(tip);
+    const move = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * W / r.width;
+      const tt = t0 + (px - M.l) / (W - M.l - M.r) * (t1 - t0);
+      const near = days.reduce((a, b) => Math.abs(b - tt) < Math.abs(a - tt) ? b : a);
+      rule.setAttribute('x1', x(near)); rule.setAttribute('x2', x(near)); rule.setAttribute('visibility', 'visible');
+      dot.replaceChildren(); tip.replaceChildren(el('div', { class: 'd' }, dayLong.format(new Date(near))));
+      const at = S.map((s) => ({ s, p: s.pts.find((p) => p.t === near) })).filter((o) => o.p).sort((a, b) => a.p.v - b.p.v);
+      for (const { s, p } of at) {
+        dot.append(sv('circle', { cx: x(near), cy: y(p.v), r: 3.5, fill: color.get(s.name) }));
+        tip.append(el('div', {}, Object.assign(el('i'), { style: `background:${color.get(s.name)}` }), `${s.name}: ${pence(p.v)}`));
+      }
+      tip.hidden = false;
+      const bw = box.clientWidth, tw = tip.offsetWidth, left = x(near) / W * bw;
+      tip.style.left = (left + 14 + tw > bw ? left - 14 - tw : left + 14) + 'px';
+    };
+    hit.addEventListener('pointermove', move);
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; rule.setAttribute('visibility', 'hidden'); dot.replaceChildren(); });
+  }
+
+  // ---- wiring
+  function seg(id, key, cb) {
+    const g = $(id);
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      for (const x of g.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
+      const v = b.dataset.v; state[key] = /^\d+$/.test(v) ? +v : v; cb();
+    });
+  }
+
+  fetch('data/history.json', { cache: 'no-cache' }).then((r) => r.json()).then((h) => {
+    const rows = h.rows;
+    const L = latestQuotes(rows);
+    renderHead(rows, L);
+    renderTable(L);
+    renderChart(rows);
+    seg('sortSeg', 'sort', () => renderTable(L));
+    seg('tankSeg', 'tank', () => renderTable(L));
+    seg('cTankSeg', 'cTank', () => renderChart(rows));
+    seg('cQtySeg', 'cQty', () => renderChart(rows));
+    seg('cRangeSeg', 'cRange', () => renderChart(rows));
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => renderChart(rows), 150); });
+    const last = h.runs.at(-1);
+    const fails = last && Object.keys(last.failures || {});
+    $('runInfo').textContent = fails && fails.length ? `Not available in the latest check: ${fails.join(', ')}.` : '';
+  }).catch((e) => { $('lede').textContent = 'Could not load price data.'; console.error(e); });
+})();
+</script>
+</body>
+</html>

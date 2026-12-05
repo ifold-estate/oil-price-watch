@@ -1,0 +1,4 @@
+__pycache__/
+.DS_Store
+*.md.private
+kerosene-price-watch-handover.md

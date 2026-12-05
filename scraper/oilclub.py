@@ -10,6 +10,7 @@ Environment: OILCLUB_USER, OILCLUB_PASS (repository secrets).
 
 from __future__ import annotations
 
+import html as htmllib
 import os
 import re
 from datetime import datetime, timedelta, timezone
@@ -79,9 +80,15 @@ def _agreed_rate_ppl(s: requests.Session, user: str, password: str) -> float | N
         # Addresses and cookie NAMES only: no page content, no values.
         print("Oil Club sign-in trail:", " -> ".join(trail), "| cookies:", sorted({c.name for c in s.cookies}))
         raise RuntimeError("sign-in failed")
-    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))
+    text = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", r.text)
+    text = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", text)))
     m = re.search(r"agreed rate\W{0,10}£\s*([\d.]+)", text, re.I)
     if not m:
+        # Yes/no facts only, safe for a public log.
+        u = urlsplit(r.url)
+        print(f"Oil Club page check: {u.netloc}{u.path} len={len(r.text)}"
+              f" raw_agreed={'agreed' in r.text.lower()} text_agreed={'agreed rate' in text.lower()}"
+              f" has_pound={'£' in text} has_history={'order history' in text.lower()}")
         return None
     rate = float(m.group(1))
     return rate * 100 if rate < 5 else rate  # £/L -> p/L

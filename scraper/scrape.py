@@ -273,6 +273,18 @@ def sane(r) -> bool:
     return 70 <= r["eff_ppl"] <= 180
 
 
+# Suppliers with a daily quote limit: skipped once they have prices for the
+# current UTC day. A failed check doesn't count, so the next run tries again.
+ONCE_A_DAY = {"Northover Energy"}
+
+
+def have_today(history: dict, supplier: str, run_at: str) -> bool:
+    return any(
+        r["supplier"] == supplier and r["run_at"][:10] == run_at[:10]
+        for r in history["rows"]
+    )
+
+
 DEBUG_DIR: Path | None = None
 
 
@@ -290,9 +302,13 @@ def main() -> int:
     email = os.environ.get("QUOTE_EMAIL") or None
     run_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ").replace("Z", ":00Z")
     s = session()
+    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else {"rows": [], "runs": []}
     rows, failures = [], {}
     for name, fn in SUPPLIERS.items():
         if args.only and args.only.lower() not in name.lower():
+            continue
+        if name in ONCE_A_DAY and not args.only and have_today(history, name, run_at):
+            print(f"skip {name}: already checked today", file=sys.stderr)
             continue
         try:
             got = fn(s, email)
@@ -323,7 +339,6 @@ def main() -> int:
         print(f"failures: {failures or 'none'}")
         return 0
 
-    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else {"rows": [], "runs": []}
     for r in rows:
         r["run_at"] = run_at
     history["rows"] += rows

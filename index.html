@@ -156,7 +156,7 @@
 
   <footer>
     <p><b>Please check the price with the supplier before you order.</b> Quotes are collected automatically from each supplier's website for postcode RH14 0UG and can change during the day. They're for information only: this page has no link with any supplier and takes no commission.</p>
-    <p>Suppliers checked: HomeFuels Direct, Bell Fuels, Northover Energy, BoilerJuice and TankTopper. <span id="runInfo"></span></p>
+    <p>Suppliers checked: HomeFuels Direct, Bell Fuels, Northover Energy, BoilerJuice and TankTopper. Northover limits online quotes, so it is checked once a day. <span id="runInfo"></span></p>
     <p>An Ifold Estate community page · <a href="https://github.com/ifold-estate/oil-price-watch">source and data</a></p>
   </footer>
 </main>
@@ -298,7 +298,7 @@
     if (!qs.length) { tb.append(el('tr', {}, el('td', { colspan: 8, class: 'empty' }, 'No quotes.'))); return; }
     for (const q of qs) {
       const sup = el('td', {}, q.supplier);
-      if (q.stale) sup.append(el('span', { class: 'tag stale', title: 'Not returned in the latest check' }, 'from ' + when.format(new Date(q.run_at))));
+      if (q.stale) sup.append(el('span', { class: 'tag stale', title: 'Price from an earlier check' }, 'from ' + when.format(new Date(q.run_at))));
       const tank = el('td', {}, q.tanker);
       if (q.small) tank.append(el('span', { class: 'tag road' }, 'road-friendly'));
       const tr = el('tr', q['t' + s] === best ? { class: 'best' } : {},

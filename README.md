@@ -9,6 +9,7 @@ static page that reads that file and shows the latest quotes, the cheapest
 options (including smaller, road-friendly tankers) and a price trend.
 
 Suppliers: HomeFuels Direct, Bell Fuels, Northover Energy, BoilerJuice.
+Northover has a daily quote limit, so it is skipped once it has prices for the day.
 Quantities: 500 L and 1000 L. Totals include 5% VAT and any service charge.
 
 ## Run it
